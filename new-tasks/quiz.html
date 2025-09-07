@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interactive Quiz Card</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f6fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .quiz-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+      padding: 32px 24px;
+      width: 380px;
+      text-align: center;
+    }
+    .quiz-question {
+      font-size: 1.2rem;
+      margin-bottom: 1.5rem;
+      color: #333;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+    .quiz-option {
+      background: #f1f1f1;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 0;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.2s;
+    }
+    .quiz-option.correct {
+      background: #a9ffcb;
+    }
+    .quiz-option.incorrect {
+      background: #ffb3b3;
+    }
+    .quiz-feedback {
+      min-height: 28px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+    #show-answer, #next-question {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    #show-answer:hover, #next-question:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-card">
+    <div class="quiz-question" id="quiz-question"></div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+
+    <button id="show-answer">Show Answer</button>
+    <button id="next-question" style="display:none;margin-top:16px;">Next</button>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "Which protocol is used to send emails?",
+        options: ["HTTP", "SMTP", "FTP", "SNMP"],
+        answer: 1
+      },
+      {
+        question: "Which company developed the Windows OS?",
+        options: ["Apple", "Microsoft", "IBM", "Google"],
+        answer: 1
+      },
+      {
+        question: "In databases, what does SQL stand for?",
+        options: [
+          "Structured Query Language",
+          "Simple Query Logic",
+          "System Queue Language",
+          "Sequential Query List"
+        ],
+        answer: 0
+      },
+      {
+        question: "Which of the following is a version control system?",
+        options: ["Docker", "Git", "Jenkins", "Kubernetes"],
+        answer: 1
+      },
+      {
+        question: "What does HTTP stand for?",
+        options: [
+          "HyperText Transfer Protocol",
+          "HighText Transfer Platform",
+          "Hyper Transfer Text Process",
+          "Hyperlink Transfer Protocol"
+        ],
+        answer: 0
+      },
+      {
+        question: "Which HTML tag is used to create a hyperlink?",
+        options: ["<link>", "<a>", "<href>", "<url>"],
+        answer: 1
+      },
+      {
+        question: "What is the default port of MySQL?",
+        options: ["1521", "3306", "8080", "5432"],
+        answer: 1
+      },
+      {
+        question: "Which language is primarily used for styling web pages?",
+        options: ["HTML", "CSS", "Python", "C++"],
+        answer: 1
+      },
+      {
+        question: "What does IP stand for in networking?",
+        options: [
+          "Internet Protocol",
+          "Internal Program",
+          "Interconnected Process",
+          "Integrated Platform"
+        ],
+        answer: 0
+      },
+      {
+        question: "Which of these is NOT a programming language?",
+        options: ["Java", "Python", "HTML", "C#"],
+        answer: 2
+      }
+    ];
+
+    let current = 0;
+    let answerVisible = false;
+
+    function showQuestion(index) {
+      const q = quizData[index];
+      document.getElementById('quiz-question').textContent = q.question;
+      const optionsDiv = document.getElementById('quiz-options');
+      optionsDiv.innerHTML = '';
+      document.getElementById('quiz-feedback').textContent = '';
+      document.getElementById('next-question').style.display = 'none';
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(i, q.answer);
+        optionsDiv.appendChild(btn);
+      });
+
+      answerVisible = false;
+      document.getElementById('show-answer').textContent = "Show Answer";
+    }
+
+    function selectOption(selectedIdx, correctIdx) {
+      const options = document.querySelectorAll('.quiz-option');
+      options.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === correctIdx) btn.classList.add('correct');
+        if (i === selectedIdx && i !== correctIdx) btn.classList.add('incorrect');
+      });
+
+      if (selectedIdx === correctIdx) {
+        document.getElementById('quiz-feedback').textContent = "Correct! 🎉";
+      } else {
+        document.getElementById('quiz-feedback').textContent = "Oops! The correct answer was highlighted.";
+      }
+
+      if (current < quizData.length - 1) {
+        document.getElementById('next-question').style.display = 'inline-block';
+      } else {
+        document.getElementById('next-question').textContent = "Restart";
+        document.getElementById('next-question').style.display = 'inline-block';
+      }
+    }
+
+    document.getElementById('show-answer').onclick = function() {
+      const options = document.querySelectorAll('.quiz-option');
+      const correctIdx = quizData[current].answer;
+
+      if (!answerVisible) {
+        options[correctIdx].classList.add('correct');
+        this.textContent = "Hide Answer";
+        answerVisible = true;
+      } else {
+        options.forEach(o => o.classList.remove('correct'));
+        this.textContent = "Show Answer";
+        answerVisible = false;
+      }
+    };
+
+    document.getElementById('next-question').onclick = function() {
+      if (current < quizData.length - 1) {
+        current++;
+        this.textContent = "Next";
+        showQuestion(current);
+      } else {
+        current = 0;
+        this.textContent = "Next";
+        showQuestion(current);
+      }
+    };
+
+    showQuestion(current);
+  </script>
+</body>
+</html>
